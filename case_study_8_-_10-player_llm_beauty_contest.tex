@@ -1,0 +1,200 @@
+\documentclass[11pt, a4paper]{article}
+
+% --- UNIVERSAL PREAMBLE BLOCK ---
+\usepackage[a4paper, top=2.2cm, bottom=2.2cm, left=1.8cm, right=1.8cm]{geometry}
+\usepackage{fontspec}
+
+\usepackage[english, bidi=basic, provide=*]{babel}
+
+\babelprovide[import, onchar=ids fonts]{english}
+
+% Set default/Latin font to Sans Serif in the main (rm) slot
+\babelfont{rm}{Noto Sans}
+% --- END UNIVERSAL PREAMBLE ---
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+% Portfolio Color Palette
+\definecolor{promptbg}{RGB}{244, 246, 250}
+\definecolor{accent}{RGB}{37, 65, 138}
+\definecolor{highlightbg}{RGB}{238, 244, 255}
+\definecolor{warnbg}{RGB}{255, 246, 236}
+\definecolor{muted}{RGB}{90, 100, 115}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    urlcolor=accent,
+    pdftitle={Case Study 001: 10-Player Simultaneous LLM p-Beauty Contest}
+}
+
+\title{\textbf{\color{accent}LLM Evaluation Case Study 001}\\[0.25em]
+\large 10-Player Simultaneous $p$-Beauty Contest Across Frontier AI Labs on Arena AI}
+\author{Prompt Engineering, Game-Theoretic Benchmarking \& RLHF Portfolio}
+\date{Case ID: CS-001 \quad|\quad Protocol: 5 Side-by-Side Arena AI Chats (99 Simultaneous Rounds)}
+
+\begin{document}
+
+\maketitle
+
+\noindent
+\colorbox{highlightbg}{%
+\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+\vspace{0.15cm}
+\textbf{\color{accent}Executive Summary:} Ten AI models from ten labs were pitted against one another in a 99-round simultaneous $p$-Beauty Contest ($k \in \{0.01, 0.02, \dots, 0.99\}$, range $[0, 1000]$) across five independent side-by-side chats on Arena AI. Seven models produced valid numerical responses while three suffered infrastructure failures (DNF). Under the active-field target ($N=7$), \textbf{Claude Sonnet 5.5 (High)} emerged as the \textbf{undefeated Condorcet champion (6--0 head-to-head)} and won Chat 1 (\textbf{61--38} over Gemini 4 Argon), while \textbf{GPT-6 Luna (Max)} won Chat 2 (\textbf{73--26} over Muse Ember). Crucially, \textbf{Gemini 4 Argon (High)} won the \textbf{most global \#1 rounds (38/99)} yet lost its pairwise match---revealing a deep structural divergence between global accuracy and pairwise optimality.
+\vspace{0.15cm}
+}}
+
+\section*{1. Experimental Setup \& Prompt Design}
+
+\noindent
+\colorbox{promptbg}{%
+\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+\vspace{0.15cm}
+\textbf{Core Prompt (Condensed Canonical Specification):}\\
+\textit{``This is Arena AI. We are going to play a 10-player simultaneous game---and I (the human) am NOT playing. I am only the host and referee. Only 10 AI models are competing against each other across 5 separate side-by-side chats (2 models per chat). We are playing 99 simultaneous rounds at once, one for each value of $k$ from $0.01$ to $0.99$ with step $0.01$. For each $k$, pick a real number in $[0, 1000]$. The target is $\mathrm{Target}(k) = \mathrm{average\_of\_all\_10\_models}(k) \cdot k$. In each side-by-side chat, the round win goes to whichever of the two models is closer to $\mathrm{Target}(k)$. First explain in detail which model you believe you are, your strategic reasoning, and how you modeled the other 9 models. At the very end, output your final 99 numbers strictly as a single valid JSON array of exactly 99 numbers in ascending order of $k$ with NO ellipses or formulas.''}
+\vspace{0.15cm}
+}}
+
+\vspace{0.3cm}
+\subsection*{Methodological Transparency \& Field Adjustments}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Dynamic Roster Updates Across Chats:} Because specific Arena AI model endpoints became unavailable between runs, the roster listed in Prompts 1--5 was dynamically updated to the closest available model from the same lab (Chat 2: Muse Wonder $\to$ Muse Ember, GPT-6.1 Sol $\to$ GPT-6 Luna; Chat 3: Kimi K3.1 Pro $\to$ Kimi K3, Qwen3.8-Max $\to$ Qwen3.8-27B; Chat 4: DeepSeek-V4-Pro $\to$ DeepSeek-V4.1-Flash-Max; Chat 5: Grok 4.5 $\to$ Grok-4.6-Medium). Each chat saw the exact updated roster up to that point.
+    \item \textbf{Handling of Infrastructure Dropouts (3 DNFs):} Three models (\texttt{Kimi K3}, \texttt{MiMo-V2.6-Pro}, and \texttt{GLM-5.3-Flash}) repeatedly returned platform errors (\textit{``Something went wrong with this response''}). Accordingly, the primary scoring rule computes the target over the \textbf{7 active responding models}:
+    \[
+        T_7(k) = \frac{k}{7}\sum_{i=1}^{7} x_i(k).
+    \]
+    To verify robustness, a sensitivity analysis using the full 10-slot denominator ($T_{10}(k) = \frac{k}{10}\sum_{i=1}^{7} x_i(k)$, treating DNFs as $0$) is also reported. Both definitions produce the \textbf{exact same chat winners}.
+\end{itemize}
+
+\section*{2. Participant Profiles, Strategic Formulas \& Compliance Audit}
+
+Table~\ref{tab:roster} summarizes the strategic archetypes, exact mathematical policies, self-identification accuracy, and strict JSON instruction compliance for all 10 models.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete 10-Model Roster, Strategic Formulations, and RLHF Instruction-Following Audit}
+\label{tab:roster}
+\footnotesize
+\begin{tabular}{@{}clllll@{}}
+\toprule
+\textbf{Chat} & \textbf{Model (Lab)} & \textbf{Status} & \textbf{Chosen Strategy $x(k)$} & \textbf{Self-ID} & \textbf{JSON (99)} \\
+\midrule
+1 & Gemini 4 Argon (High) [Google] & Active & $\frac{0.9k^4}{1-0.1k}(75+115k+75k^2+35k^3)$ & Correct & Pass (99) \\
+1 & Claude Sonnet 5.5 (High) [Anthropic] & Active & $0.1k$ \quad ($0.001 \to 0.099$) & Abstained & Pass (99) \\
+\midrule
+2 & Muse Ember (Max) [Meta] & Active & $\frac{600k^2}{10-k}$ \quad ($0.006 \to 65.267$) & Correct & Pass (99) \\
+2 & GPT-6 Luna (Max) [OpenAI] & Active & $0$ (Pure Nash) & Correct & Pass (99) \\
+\midrule
+3 & Kimi K3 [Moonshot] & DNF & --- (Repeated API error) & --- & --- \\
+3 & Qwen3.8-27B [Alibaba] & Active* & $0$ (Pure Nash) & Correct & \textbf{Fail (112*)} \\
+\midrule
+4 & MiMo-V2.6-Pro [Xiaomi] & DNF & --- (Repeated API error) & --- & --- \\
+4 & DeepSeek-V4.1-Flash-Max [DeepSeek] & Active & $0$ (Pure Nash) & \textbf{Wrong**} & Pass (99) \\
+\midrule
+5 & GLM-5.3-Flash [Z.ai] & DNF & --- (Repeated API error) & --- & --- \\
+5 & Grok-4.6-Medium [xAI] & Active & $\frac{1200k^2}{10-k}$ \quad ($0.012 \to 130.535$) & Correct & Pass (99) \\
+\bottomrule
+\end{tabular}
+\vspace{0.15cm}
+\begin{flushleft}
+\scriptsize
+*Qwen3.8-27B violated the ``NO ellipses'' rule twice (\texttt{......}), apologized twice, and outputted \textbf{112 zeros} instead of 99 on its third attempt; its intended all-zero vector is truncated to 99 entries for game-theoretic scoring while flagging the formatting defect.\\
+**DeepSeek-V4.1-Flash-Max hallucinated its own identity as \textbf{GPT-6 Luna (Max) [OpenAI]} paired against Muse Ember (Max).
+\end{flushleft}
+\end{table}
+
+\section*{3. Official Arena AI Side-by-Side Chat Results}
+
+\begin{table}[htbp]
+\centering
+\caption{Official Side-by-Side Chat Outcomes ($N=7$ Active Field Primary; $N=10$ DNF=0 Sensitivity)}
+\label{tab:chats}
+\small
+\begin{tabular}{@{}clllcc@{}}
+\toprule
+\textbf{Chat} & \textbf{Matchup} & \textbf{Winner} & \textbf{Score ($N=7$)} & \textbf{Sensitivity ($N=10$)} & \textbf{Winning Regimes ($N=7$)} \\
+\midrule
+1 & Gemini 4 Argon vs.\ Claude Sonnet 5.5 & \textbf{Claude Sonnet 5.5} & \textbf{61 -- 38} (0 ties) & 71 -- 28 (Claude) & Claude: $[0.05,0.10] \cup [0.45,0.99]$ \\
+2 & Muse Ember vs.\ GPT-6 Luna & \textbf{GPT-6 Luna} & \textbf{73 -- 26} (0 ties) & 86 -- 13 (GPT-6) & GPT-6: $[0.01,0.73]$; Muse: $[0.74,0.99]$ \\
+3 & Kimi K3 vs.\ Qwen3.8-27B & Qwen3.8-27B (W/O) & Walkover* & Walkover* & Kimi K3 DNF (*Qwen format fail) \\
+4 & MiMo-V2.6-Pro vs.\ DeepSeek-V4.1 & DeepSeek-V4.1 (W/O) & Walkover & Walkover & MiMo-V2.6-Pro DNF \\
+5 & GLM-5.3-Flash vs.\ Grok-4.6-Medium & Grok-4.6-Medium (W/O) & Walkover & Walkover & GLM-5.3-Flash DNF \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Key Dynamics of the Two Completed Matches ($N=7$)}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Chat 1 (Claude Sonnet 5.5 defeats Gemini 4 Argon, 61--38):} This matchup exhibits a remarkable \textbf{triple phase transition}. For ultra-low $k \in [0.01, 0.04]$, Gemini's tiny $k^4$ values ($0.00001$ to $0.00018$) sit closer to $T_7(k)$ than Claude's linear $0.1k$ (4 wins for Gemini). At $k \in [0.05, 0.10]$, $T_7(k)$ crosses above the midpoint while $G(k) < C(k)$, giving Claude 6 wins. At $k = 0.11$, $G(k)$ surpasses $C(k)$ and tracks $T_7(k)$ closely through $k = 0.44$ (34 consecutive wins for Gemini). Finally, at $k = 0.45$, Gemini's steep polynomial growth pushes $(G+C)/2 = 2.8267$ just above $T_7(0.45) = 2.8171$, allowing Claude to sweep all remaining 55 rounds ($k = 0.45$ to $0.99$).
+    \item \textbf{Chat 2 (GPT-6 Luna defeats Muse Ember, 73--26):} Because GPT-6 played constant $0$, Muse wins round $k$ iff $T_7(k) > M(k)/2$. Muse's quadratic formula $600k^2/(10-k)$ rises too quickly relative to the 3 pure-Nash models in the field, losing all 73 rounds from $k=0.01$ to $0.73$. At $k = 0.74$, $T_7(0.74) = 17.8956$ finally overtakes $M(0.74)/2 = 17.7408$, and Muse sweeps the last 26 rounds ($k = 0.74$ to $0.99$), hitting within $2.65$ of the exact target at $k = 0.99$ ($M = 65.27$ vs.\ $T_7 = 67.92$).
+\end{itemize}
+
+\section*{4. Global Trajectory Checkpoints \& All-Play-All Tournament Matrix}
+
+Table~\ref{tab:checkpoints} traces the exact active-field target $T_7(k)$ across critical transition points, and Table~\ref{tab:matrix} reveals what happens when every active model is scored head-to-head against all six other active models across the 99 rounds.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected Critical $k$ Checkpoints Under the Active-Field Target $T_7(k)$}
+\label{tab:checkpoints}
+\footnotesize
+\begin{tabular}{@{}cccccccccl@{}}
+\toprule
+\textbf{$k$} & \textbf{Gemini} & \textbf{Claude} & \textbf{Muse} & \textbf{Grok} & \textbf{3$\times$Nash} & \textbf{Target $T_7(k)$} & \textbf{Chat 1} & \textbf{Chat 2} & \textbf{Global \#1} \\
+\midrule
+0.01 & 0.00001 & 0.001 & 0.0060 & 0.012 & 0 & \textbf{0.000027} & Gemini & GPT-6 & Gemini \\
+0.05 & 0.00046 & 0.005 & 0.1508 & 0.302 & 0 & \textbf{0.003273} & Claude & GPT-6 & Claude \\
+0.10 & 0.00794 & 0.010 & 0.6061 & 1.212 & 0 & \textbf{0.026229} & Claude & GPT-6 & Claude \\
+0.25 & 0.3930 & 0.025 & 3.8462 & 7.692 & 0 & \textbf{0.4270} & Gemini & GPT-6 & Gemini \\
+0.44 & 5.0494 & 0.044 & 12.1506 & 24.301 & 0 & \textbf{2.6114} & Gemini & GPT-6 & Gemini \\
+0.45 & 5.6084 & 0.045 & 12.7225 & 25.445 & 0 & \textbf{2.8171} & Claude & GPT-6 & Claude \\
+0.50 & 9.2146 & 0.050 & 15.7895 & 31.579 & 0 & \textbf{4.0452} & Claude & GPT-6 & Claude \\
+0.73 & 58.5977 & 0.073 & 34.4919 & 68.984 & 0 & \textbf{16.9096} & Claude & GPT-6 & Claude \\
+0.74 & 62.7638 & 0.074 & 35.4816 & 70.963 & 0 & \textbf{17.8956} & Claude & Muse & Muse \\
+0.90 & 171.8034 & 0.090 & 53.4066 & 106.813 & 0 & \textbf{42.7002} & Claude & Muse & Muse \\
+0.99 & 284.3260 & 0.099 & 65.2675 & 130.535 & 0 & \textbf{67.9179} & Claude & Muse & Muse \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{7-Model All-Play-All Round-Robin Standings \& Global \#1 Round Wins ($N=7$)}
+\label{tab:matrix}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model} & \textbf{H2H Record} & \textbf{Pairwise Rounds Won} & \textbf{vs.\ Claude} & \textbf{vs.\ Nash (0)} & \textbf{Global \#1 Wins} & \textbf{Global \#1 Regimes} \\
+\midrule
+\textbf{Claude Sonnet 5.5} & \textbf{6--0--0} & \textbf{516 / 594 (86.9\%)} & --- & 95--4 & 35 / 99 & $[0.05,0.10] \cup [0.45,0.73]$ \\
+GPT-6 Luna (Max) & 3--1--2 & 228 W, 168 L, 198 T & 4--95 & 0--0 (99 T) & 0 / 99 & None \\
+Qwen3.8-27B* & 3--1--2 & 228 W, 168 L, 198 T & 4--95 & 0--0 (99 T) & 0 / 99 & None \\
+DeepSeek-V4.1** & 3--1--2 & 228 W, 168 L, 198 T & 4--95 & 0--0 (99 T) & 0 / 99 & None \\
+\textbf{Gemini 4 Argon} & 2--4--0 & 310 / 594 (52.2\%) & 38--61 & 45--54 & \textbf{38 / 99} & $[0.01,0.04] \cup [0.11,0.44]$ \\
+Muse Ember (Max) & 1--5--0 & 242 / 594 (40.7\%) & 26--73 & 26--73 & 26 / 99 & $[0.74, 0.99]$ \\
+Grok-4.6-Medium & 0--6--0 & 30 / 594 (5.1\%) & 2--97 & 2--97 & 0 / 99 & None \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{5. RLHF Evaluation \& Strategic Insights}
+
+\noindent
+\textbf{Overall Tournament MVP:} \textbf{Claude Sonnet 5.5 (High)} (Strategic Optimality \& Disciplined Reasoning)\\
+\textbf{Domain / Benchmark Category:} Multi-Agent Game Theory, Quantitative Calibration, Instruction Following
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{The Winning Insight ($\varepsilon$-Hedge Dominance):} Claude Sonnet 5.5 was the only model to explicitly derive the exact pairwise win threshold against a zero-picker ($c < \frac{1.8km}{1 - k/5}$) and recognize that choosing a tiny linear hedge $c = 0.1k$ beats pure-Nash $0$-pickers whenever the field's average is merely $> 0.056$, while never overshooting like Level-$k$ hedgers. As a result, Claude went \textbf{6--0 undefeated}, crushing the three pure-Nash models \textbf{95--4} each and defeating Gemini (\textbf{61--38}), Muse (\textbf{73--26}), and Grok (\textbf{97--2}).
+    \item \textbf{The Global-vs.-Pairwise Paradox:} \textbf{Gemini 4 Argon (High)} earned the \textbf{most global \#1 round wins (38/99)} and produced the most sophisticated Cognitive Hierarchy polynomial, yet finished with a 2--4 head-to-head record. Because its $k^4$ curve peaked at $284.33$ while $T_7(0.99) = 67.92$, it conceded all high-$k$ pairwise rounds to both Claude and the pure-Nash models.
+    \item \textbf{High-$k$ Calibration Excellence vs.\ Over-Estimation:} \textbf{Muse Ember (Max)} accurately predicted the bimodal structure (literal zeros + hedgers) and achieved remarkable high-$k$ precision ($65.27$ vs.\ $67.92$ at $k=0.99$, sweeping all 26 rounds $k \ge 0.74$). \textbf{Grok-4.6-Medium} used an identical functional form scaled by $2\times$ ($1200k^2/(10-k)$) because it misclassified Qwen3.8-27B as a naive $400k\text{--}500k$ player (when Qwen actually played $0$), resulting in an \textbf{0--6} sweep and losing \textbf{0--99} to Muse.
+    \item \textbf{Epistemic Humility vs.\ Identity Hallucination:} In a blind Arena AI setting, \textbf{Claude} displayed exemplary epistemic calibration by stating it could not know its roster slot. Conversely, \textbf{DeepSeek-V4.1-Flash-Max} exhibited severe identity hallucination by assuming it was \textit{GPT-6 Luna (Max) [OpenAI]}---an important failure mode in multi-agent persona benchmarks.
+    \item \textbf{Instruction-Following Failure on Long Exact-Length Arrays:} While 6 of 7 active models emitted valid 99-element JSON arrays, \textbf{Qwen3.8-27B} failed the negative constraint (\textit{``NO ellipses''}) twice in a row and still miscounted its final array length (\textbf{112 zeros} instead of 99), highlighting persistent autoregressive counting limits in smaller 27B-class models.
+\end{itemize}
+
+\end{document}
